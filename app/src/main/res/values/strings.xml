@@ -18,4 +18,18 @@
     <string name="background">Täglich im Hintergrund abgleichen</string>
     <string name="sync">Gesamten Verlauf abgleichen</string>
     <string name="failure">Abgleich fehlgeschlagen. Prüfe die Freigabe.</string>
+    <string name="welcome">Willkommen bei StepTrack</string>
+    <string name="goal">Tagesziel</string>
+    <string name="save">Speichern</string>
+    <string name="connected">Zugriff auf Schritte erlaubt</string>
+    <string name="health_settings">Health Connect öffnen</string>
+    <string name="health">Health Connect</string>
+    <string name="last">Letzter Abgleich · %1$s</string>
+    <string name="diagnosis">Diagnose</string>
+    <string name="status">Gerät %1$s · Systemerweiterung %2$d\nSchrittsensor %3$s\nQuellen %4$s\nZeitraum %5$s – %6$s\n%7$d Tage · %8$d Intervalle · %9$d KB\nFehler %10$s</string>
+    <string name="yes">Ja</string>
+    <string name="no">Nein</string>
+    <string name="help">Prüfe unter Health Connect die Datenquellen und die Schrittzählung auf diesem Gerät.</string>
+    <string name="privacy_title">Datenschutz</string>
+    <string name="licences">Lizenzen · AndroidX und Kotlin · Apache 2.0</string>
 </resources>

@@ -2,6 +2,10 @@ package ch.rodriges17.steptrack
 
 import android.content.Context
 import android.os.Bundle
+import androidx.lifecycle.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import kotlinx.coroutines.delay
+import java.time.*
 import androidx.activity.*
 import androidx.activity.compose.*
 import androidx.compose.animation.*
@@ -65,9 +69,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Home(prefs: Preferences) {
         val scope = rememberCoroutineScope()
         var tab by rememberSaveable { mutableIntStateOf(0) }
+        val dao = remember { StepDatabase.open(this).archive() }
+        val rows by remember { dao.readings() }.collectAsState(emptyList())
+        val history by remember { dao.goals() }.collectAsState(null)
+        val goals = remember(history) { history?.associate { it.day to it.amount }.orEmpty() }
+        var connected by remember { mutableStateOf(allowed(READ)) }
+        var refreshing by remember { mutableStateOf(false) }
+        val loading by progress.collectAsState()
+        var today by remember { mutableStateOf(LocalDate.now()) }
+        val update: () -> Unit = {
+            connected = allowed(READ)
+            if (connected) scope.launch { refresh() }
+        }
+        LaunchedEffect(Unit) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                schedule(prefs[daily] == true)
+                while (true) {
+                    today = LocalDate.now()
+                    connected = allowed(READ)
+                    if (connected) refresh()
+                    delay(60000)
+                }
+            }
+        }
         val labels = listOf(R.string.today, R.string.statistics, R.string.settings)
         val icons = listOf(Icons.Default.Home, Icons.Default.DateRange, Icons.Default.Settings)
         val motion = prefs[motionKey] ?: true
@@ -77,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             )).fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                Text(LocalDate.now().format(dateFormat))
+                Text(today.format(dateFormat))
             }
         }, bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -90,12 +118,29 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }) { padding ->
-            Crossfade(tab, Modifier.padding(padding), animationSpec = tween(if (motion) 180 else 0),
+            PullToRefreshBox(refreshing, {
+                scope.launch {
+                    refreshing = true
+                    try { refresh() } finally { refreshing = false }
+                }
+            }, Modifier.padding(padding)) {
+            Crossfade(tab, Modifier.fillMaxSize(), animationSpec = tween(if (motion) 180 else 0),
                 label = "tab") { page ->
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    when (page) {
+                    if (loading.isNotBlank()) Text(loading)
+                    if (prefs[failure] != null) Text(stringResource(R.string.failure))
+                    if (page == 0 && history != null && goals.isEmpty()) {
+                        Panel {
+                            Text(stringResource(R.string.welcome), style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(R.string.privacy))
+                        }
+                        Permissions(prefs, connected, update)
+                        GoalEditor(goals)
+                    } else when (page) {
                         2 -> {
+                            GoalEditor(goals)
+                            Permissions(prefs, connected, update)
                             Panel {
                                 Text(stringResource(R.string.design), style = MaterialTheme.typography.titleLarge)
                                 Row {
@@ -110,9 +155,15 @@ class MainActivity : ComponentActivity() {
                                     Switch(motion, { enabled -> scope.launch { store.edit { it[motionKey] = enabled } } })
                                 }
                             }
+                            Diagnostics(rows, prefs)
                             Panel { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) }
                         }
-                        else -> Panel { Text(stringResource(R.string.empty)) }
+                        else -> {
+                            if (!connected) Permissions(prefs, connected, update)
+                            Panel { Text(stringResource(R.string.steps, number(total(true,
+                                rows.filter { it.day == today.toString() }.map { it.steps })))) }
+                        }
+                    }
                     }
                 }
             }

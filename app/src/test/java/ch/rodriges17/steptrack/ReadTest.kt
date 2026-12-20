@@ -25,4 +25,11 @@ class ReadTest {
         assertFalse(canSchedule(false, true, true))
         assertTrue(canSchedule(true, true, true))
     }
+    @Test fun firstGoalIsRetroactive() {
+        val goals = mapOf("2026-11-01" to 10000, "2026-12-01" to 7000)
+        assertEquals(10000, goalAt("2026-09-01", goals))
+        assertEquals(7000, goalAt("2026-12-01", goals))
+        assertNull(validGoal("0"))
+        assertNull(validGoal("1.5"))
+    }
 }
