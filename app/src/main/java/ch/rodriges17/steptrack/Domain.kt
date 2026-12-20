@@ -53,3 +53,12 @@ fun period(date: LocalDate, unit: Int): List<LocalDate> {
         else -> 1
     }) { start.plusDays(it.toLong()) }
 }
+
+fun grouped(data: Map<LocalDate,Long>, unit: Int, date: LocalDate): Map<LocalDate,Long?> {
+    if (unit < 3) return period(date, unit).associateWith { data[it] }
+    val byYear = unit == 4
+    val sums = data.entries.groupBy { if (byYear) it.key.withDayOfYear(1) else it.key.withDayOfMonth(1) }
+    val keys = if (byYear) ((data.keys.minOrNull()?.year ?: date.year)..date.year).map { LocalDate.of(it,1,1) }
+        else (1..12).map { LocalDate.of(date.year,it,1) }
+    return keys.associateWith { d -> sums[d]?.sumOf { it.value } }
+}

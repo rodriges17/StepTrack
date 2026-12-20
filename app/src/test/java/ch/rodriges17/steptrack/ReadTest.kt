@@ -52,4 +52,8 @@ class ReadTest {
         assertEquals(29, period(d, 2).count())
         assertEquals("2025-12-29", period(java.time.LocalDate.parse("2026-01-01"),1).first().toString())
     }
+    @Test fun yearsPreserveGaps() {
+        val data = mapOf(java.time.LocalDate.parse("2024-01-01") to 0L, java.time.LocalDate.parse("2026-12-01") to 8000L)
+        assertEquals(listOf(0L,null,8000L), grouped(data, 4, data.keys.last()).values.toList())
+    }
 }
