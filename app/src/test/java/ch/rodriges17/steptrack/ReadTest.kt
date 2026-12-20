@@ -86,4 +86,12 @@ class ReadTest {
         val sample = (0..6).map { d.plusDays(it.toLong()) to if (it == 6) 7155L else 10000L }
         repeat(6) { assertEquals(67155L, exportGroups(sample,it).values.sum()) }
     }
+    @Test fun encryptedRoundTrip() {
+        val bytes = "synthetic".toByteArray()
+        val backup = seal(bytes,"demo".toCharArray())
+        assertArrayEquals(bytes,unseal(backup,"demo".toCharArray()))
+        assertTrue(runCatching { unseal(backup,"wrong".toCharArray()) }.isFailure)
+        backup[backup.lastIndex] = 1.toByte().let { (backup.last().toInt() xor it.toInt()).toByte() }
+        assertTrue(runCatching { unseal(backup,"demo".toCharArray()) }.isFailure)
+    }
 }
