@@ -33,3 +33,8 @@ fun runs(data: Map<LocalDate, Long>, goals: Map<String,Int>, today: LocalDate): 
     }
     return last?.takeIf { it.end >= today.minusDays(1) } to best
 }
+
+fun cumulative(values: List<Long?>): List<Long?> {
+    var sum = 0L
+    return values.map { it?.let { n -> sum += n; sum } }
+}

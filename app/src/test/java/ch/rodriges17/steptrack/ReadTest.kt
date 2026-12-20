@@ -44,4 +44,7 @@ class ReadTest {
         assertEquals(10000L, mean(data.values))
         assertEquals(5000L, mean(listOf(10000L,0L)))
     }
+    @Test fun touchReadsCumulative() {
+        assertEquals(listOf(5L, null, 5L, 12L), cumulative(listOf(5, null, 0, 7)))
+    }
 }
