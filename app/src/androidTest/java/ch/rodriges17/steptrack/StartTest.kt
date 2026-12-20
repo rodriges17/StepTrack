@@ -17,4 +17,9 @@ class StartTest {
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         ui.onNodeWithText("Heute").assertIsSelected()
     }
+    @Test fun calendarFromStatistics() {
+        ui.onNodeWithText("Statistiken").performClick()
+        ui.onNodeWithText("Kalender").performScrollTo().performClick()
+        ui.onNodeWithText("Kalender").assertIsSelected()
+    }
 }

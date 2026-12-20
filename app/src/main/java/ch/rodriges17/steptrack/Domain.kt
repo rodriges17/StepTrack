@@ -76,3 +76,9 @@ fun shift(d: LocalDate, unit: Int, delta: Long) = when (unit) {
     3 -> d.plusYears(delta)
     else -> d
 }
+fun calendarMark(n: Long?, target: Int) = when {
+    n == null -> "–"
+    n == 0L -> "0"
+    n >= target -> "✓"
+    else -> "·"
+}

@@ -115,11 +115,14 @@ class MainActivity : ComponentActivity() {
             if (previous == null) tab = 0
         }
         Scaffold(topBar = {
+            Column {
             Row(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             )).fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
                 TextButton({ open(5) }) { Text(selected.format(dateFormat)) }
+            }
+            if (detail >= 0 || tab == 1) RangeBar(if (detail < 0) 1 else detail, selected,today,{ selected = it },::open)
             }
         }, bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -144,7 +147,10 @@ class MainActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (loading.isNotBlank()) Text(loading)
                     if (prefs[failure] != null) Text(stringResource(R.string.failure))
-                    if (detail >= 0 || page == 1) { Text(stringResource(R.string.statistics)) } else if (page == 0 && history != null && goals.isEmpty()) {
+                    if (detail >= 0 || page == 1) {
+                        if (detail == 5) CalendarGrid(selected,today,data,goals,::open)
+                        else Statistics(if (detail < 0) 1 else detail,selected,today,data,goals,rows,::open)
+                    } else if (page == 0 && history != null && goals.isEmpty()) {
                         Panel {
                             Text(stringResource(R.string.welcome), style = MaterialTheme.typography.headlineSmall)
                             Text(stringResource(R.string.privacy))

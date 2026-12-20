@@ -64,4 +64,9 @@ class ReadTest {
         assertEquals(10000L, summary.average)
         assertEquals(2, summary.reached)
     }
+    @Test fun calendarDistinguishesNoReading() {
+        assertEquals("–", calendarMark(null,10000))
+        assertEquals("0", calendarMark(0L,10000))
+        assertEquals("✓", calendarMark(10000L,10000))
+    }
 }

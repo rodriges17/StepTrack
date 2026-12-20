@@ -112,3 +112,32 @@ fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): S
     return (if (delta > 0) "+" else "") + delta + pct +
         (if (running) " · " + span(previous.take(length)) + " " + time.format(clockFormat) else "")
 }
+
+@Composable fun CalendarGrid(day: LocalDate, today: LocalDate, data: Map<LocalDate, Long>,
+    goals: Map<String,Int>, open: (Int,LocalDate) -> Unit) {
+    val days = period(day,2)
+    val offset = days.first().dayOfWeek.value-1
+    Panel {
+        Row { DayOfWeek.entries.forEach { Text(it.getDisplayName(TextStyle.SHORT,swiss),Modifier.weight(1f)) } }
+        repeat((offset + days.size + 6)/7) { week ->
+            Row {
+                repeat(7) { col ->
+                    val d = days.getOrNull(week*7+col-offset)
+                    if (d == null) Spacer(Modifier.weight(1f)) else {
+                        val v = data[d]
+                        val g = goalAt(d.toString(),goals)
+                        val color = MaterialTheme.colorScheme.primary
+                        val border = if (d == day) Modifier.border(2.dp,color,MaterialTheme.shapes.small) else Modifier
+                        Column(Modifier.weight(1f).then(border)
+                            .background(color.copy(alpha = ((v ?: 0).toFloat()/g).coerceIn(0f,1f)*.38f),MaterialTheme.shapes.small)
+                            .clickable(d <= today) { open(0,d) }.padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(d.dayOfMonth.toString(),fontWeight = if (d == today) androidx.compose.ui.text.font.FontWeight.Bold else null)
+                            Text(if (d <= today) calendarMark(v,g) else "")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
