@@ -63,12 +63,18 @@ fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format
     Panel {
         Text(stringResource(R.string.steps,number(report.sum)), style = MaterialTheme.typography.headlineMedium)
         if (unit == 0) {
-            val readings = rows.filter { it.day == day.toString() }
+            val readings = remember(rows,day) { rows.filter { it.day == day.toString() } }
             val zone = ZoneId.systemDefault()
             val start = day.atStartOfDay(zone).toInstant()
-            val ticks = List(slots(day,zone)) { start.plusSeconds(it*900L) }
+            val normal = List(slots(day,zone)) { start.plusSeconds(it*900L) }
+            val ticks = if (readings.all { it.local().offset == zone.rules.getOffset(Instant.ofEpochMilli(it.utc)) }) normal
+                else readings.map { Instant.ofEpochMilli(it.utc) }
             val indexed = readings.associateBy { it.utc }
-            val labels = ticks.map { it.atZone(zone).format(clockFormat) }
+            val labels = ticks.map { instant ->
+                val stored = indexed[instant.toEpochMilli()]?.local()
+                val time = stored ?: instant.atZone(zone).toOffsetDateTime()
+                if (ticks.size > 96) time.format(DateTimeFormatter.ofPattern("HH:mm xxx",swiss)) else time.format(clockFormat)
+            }
             Chart(labels, ticks.map { indexed[it.toEpochMilli()]?.steps },goalAt(day.toString(),goals).toLong(),true,
                 ticks.indexOfLast { it.toEpochMilli() in indexed })
         } else {
@@ -89,7 +95,10 @@ fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format
         val quota = if (report.completed == 0) "–" else "${100*report.reached/report.completed} %"
         Text(stringResource(R.string.summary, number(report.average), values.size,
             number(values.values.minOrNull()), number(values.values.maxOrNull()), quota, report.reached, report.completed))
-        if (unit != 4) Text(stringResource(R.string.comparison,compare(rows,day,today,unit)))
+        if (unit != 4) {
+            val difference = remember(rows,day,today,unit) { compare(rows,day,today,unit) }
+            Text(stringResource(R.string.comparison,difference))
+        }
     }
     var hourly by rememberSaveable { mutableStateOf(false) }
     Panel {
@@ -101,9 +110,9 @@ fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format
         }
         val completed = values.filterKeys { it < today }
         if (hourly) {
-            val hours = rows.filter { LocalDate.parse(it.day) in completed }
+            val hours = remember(rows,day,unit,today) { rows.filter { LocalDate.parse(it.day) in completed }
                 .groupBy { it.local().truncatedTo(java.time.temporal.ChronoUnit.HOURS) }
-                .map { it.key.hour to it.value.sumOf { r -> r.steps } }
+                .map { it.key.hour to it.value.sumOf { r -> r.steps } } }
             Chart(List(24) { "%02d:00".format(swiss,it) },pattern(hours,24))
         } else Chart(DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT,swiss) },
             pattern(completed.map { it.key.dayOfWeek.value-1 to it.value },7))
@@ -111,13 +120,11 @@ fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format
 }
 
 fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): String {
-    val days = period(day,unit)
-    val previous = period(shift(day,unit,-1),unit)
-    val running = today in days
-    val length = minOf(days.indexOf(today)+1,previous.size)
+    val (days,previous) = compareDates(day,today,unit)
+    val running = today in period(day,unit)
     val time = LocalTime.now()
     fun sum(range: List<LocalDate>): Long? {
-        val end = if (running) range[length-1] else range.last()
+        val end = range.last()
         return total(true,rows.filter {
             val d = LocalDate.parse(it.day)
             d in range.first()..end && (!running || d < end || it.local().toLocalTime() < time)
@@ -127,7 +134,7 @@ fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): S
     val delta = (sum(days) ?: return "–") - before
     val pct = if (before == 0L) "" else " · %.1f %%".format(swiss,delta*100.0/before)
     return (if (delta > 0) "+" else "") + delta + pct +
-        (if (running) " · " + span(previous.take(length)) + " " + time.format(clockFormat) else "")
+        (if (running) " · " + span(days) + " / " + span(previous) + " " + time.format(clockFormat) else "")
 }
 
 @Composable fun CalendarGrid(day: LocalDate, today: LocalDate, data: Map<LocalDate, Long>,

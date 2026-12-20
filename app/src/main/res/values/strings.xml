@@ -39,8 +39,6 @@
     <string name="series">Zielserie</string>
     <string name="best">Längste Serie</string>
     <string name="calendar">Kalender</string>
-    <string name="previous">Zurück</string>
-    <string name="next">Weiter</string>
     <string name="day">Tag</string>
     <string name="week">Woche</string>
     <string name="month">Monat</string>
@@ -58,7 +56,6 @@
     <string name="next_sync">Nächster Lauf · %1$s</string>
     <string name="last_backup">Sicherung · %1$s</string>
     <string name="data">Datenverwaltung</string>
-    <string name="reset">Zurücksetzen</string>
     <string name="range">Zeitraum löschen</string>
     <string name="wipe_steps">Alle Schritte löschen</string>
     <string name="wipe_prefs">Einstellungen zurücksetzen</string>

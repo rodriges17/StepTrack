@@ -111,4 +111,11 @@ class ReadTest {
         assertFalse(announce(true,false,true,false))
         assertTrue(announce(true,true,true,false))
     }
+    @Test fun compareOnlyCommonDaysForShorterMonth() {
+        val today = java.time.LocalDate.parse("2026-03-31")
+        val (now,prev) = compareDates(today,today,2)
+        assertEquals(28,now.size)
+        assertEquals(28,prev.size)
+        assertEquals("2026-03-28",now.last().toString())
+    }
 }

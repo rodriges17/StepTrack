@@ -75,7 +75,7 @@ fun Modifier.swipe(key: Any, move: (Long) -> Unit) = pointerInput(key) {
         }
     }
     Panel {
-        val hours = rows.filter { it.day == day.toString() }.groupBy { it.local().hour }
+        val hours = remember(rows,day) { rows.filter { it.day == day.toString() }.groupBy { it.local().hour } }
         val sums = (0..23).map { hours[it]?.sumOf { r -> r.steps } }
         val max = sums.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
         Row(Modifier.fillMaxWidth().height(80.dp).clickable { open(0) }, verticalAlignment = Alignment.Bottom) {

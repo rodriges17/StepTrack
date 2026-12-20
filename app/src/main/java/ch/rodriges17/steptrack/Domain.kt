@@ -107,3 +107,11 @@ fun exportGroups(data: List<Pair<OffsetDateTime,Long>>, level: Int) =
 fun importNewer(local: Long?, imported: Long) = local == null || imported > local
 fun expired(ids: List<String>, success: Boolean) = if (success) ids.dropLast(5) else emptyList()
 fun announce(master: Boolean, enabled: Boolean, granted: Boolean, sent: Boolean) = master && enabled && granted && !sent
+
+fun compareDates(day: LocalDate, today: LocalDate, unit: Int): Pair<List<LocalDate>,List<LocalDate>> {
+    val current = period(day,unit)
+    val previous = period(shift(day,unit,-1),unit)
+    if (today !in current) return current to previous
+    val common = minOf(current.indexOf(today)+1,previous.size)
+    return current.take(common) to previous.take(common)
+}

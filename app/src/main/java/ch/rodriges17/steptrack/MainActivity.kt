@@ -192,7 +192,7 @@ class MainActivity : ComponentActivity() {
                                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", swiss)) } ?: "–"
                             Text(stringResource(R.string.last, stamp))
                             Panel {
-                                val current = runs(data, goals, today).first
+                                val current = remember(data,goals,today) { runs(data, goals, today).first }
                                 TextButton({ open(6) }) { Text(stringResource(R.string.series) + " · " + (current?.length ?: 0)) }
                                 val average = mean((1L..7).mapNotNull { data[selected.minusDays(it)] })
                                 TextButton({ open(1,selected.minusDays(1)) }) { Text(stringResource(R.string.average) + " · " + number(average)) }
