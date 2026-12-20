@@ -10,4 +10,12 @@
     <string name="motion">Animationen</string>
     <string name="empty">Keine Schrittdaten vorhanden</string>
     <string name="version">Version %1$s</string>
+    <string name="privacy">StepTrack liest Schritte aus Health Connect für deine lokale Statistik. Deine Daten bleiben auf dem Gerät, bis du sie exportierst oder löschst. Du kannst den Zugriff jederzeit in Health Connect widerrufen.</string>
+    <string name="connect">Schritte lesen erlauben</string>
+    <string name="unavailable">Aktualisiere das Google Play-System und prüfe die Datenquellen in Health Connect.</string>
+    <string name="steps">%1$s Schritte</string>
+    <string name="history">Verlauf freigeben</string>
+    <string name="background">Täglich im Hintergrund abgleichen</string>
+    <string name="sync">Gesamten Verlauf abgleichen</string>
+    <string name="failure">Abgleich fehlgeschlagen. Prüfe die Freigabe.</string>
 </resources>
