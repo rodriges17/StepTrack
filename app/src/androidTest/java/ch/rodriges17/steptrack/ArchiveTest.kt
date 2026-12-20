@@ -16,14 +16,17 @@ class ArchiveTest {
     @Test fun correctedIntervalsAndRepeatedHoursPersist() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "archive-test-" + java.util.UUID.randomUUID()
-        fun open() = Room.databaseBuilder(context,StepDatabase::class.java,name).build()
+        suspend fun withDb(block: suspend (StepDatabase) -> Unit) {
+            val db = Room.databaseBuilder(context,StepDatabase::class.java,name).build()
+            try { block(db) } finally { db.close() }
+        }
         try {
-            open().use { db ->
+            withDb { db ->
                 val dao = db.archive()
                 dao.save(listOf(first,second))
                 repeat(2) { dao.save(listOf(first.copy(steps=8500))) }
             }
-            open().use { db ->
+            withDb { db ->
                 val rows = db.archive().readings().first()
                 assertEquals(listOf(8500L,0L),rows.map { it.steps })
                 assertEquals(listOf(2,2),rows.map { it.local().hour })
