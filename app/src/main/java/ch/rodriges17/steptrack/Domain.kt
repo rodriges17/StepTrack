@@ -38,3 +38,18 @@ fun cumulative(values: List<Long?>): List<Long?> {
     var sum = 0L
     return values.map { it?.let { n -> sum += n; sum } }
 }
+
+fun period(date: LocalDate, unit: Int): List<LocalDate> {
+    val start = when(unit) {
+        1 -> date.with(DayOfWeek.MONDAY)
+        2, 5 -> date.withDayOfMonth(1)
+        3 -> date.withDayOfYear(1)
+        else -> date
+    }
+    return List(when(unit) {
+        1 -> 7
+        2, 5 -> start.lengthOfMonth()
+        3 -> start.lengthOfYear()
+        else -> 1
+    }) { start.plusDays(it.toLong()) }
+}

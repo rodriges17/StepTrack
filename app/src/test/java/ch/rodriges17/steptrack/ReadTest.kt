@@ -47,4 +47,9 @@ class ReadTest {
     @Test fun touchReadsCumulative() {
         assertEquals(listOf(5L, null, 5L, 12L), cumulative(listOf(5, null, 0, 7)))
     }
+    @Test fun februaryAndIsoWeek() {
+        val d = java.time.LocalDate.parse("2024-02-11")
+        assertEquals(29, period(d, 2).count())
+        assertEquals("2025-12-29", period(java.time.LocalDate.parse("2026-01-01"),1).first().toString())
+    }
 }

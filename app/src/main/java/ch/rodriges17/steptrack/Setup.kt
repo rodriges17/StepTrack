@@ -76,7 +76,7 @@ import java.time.*
         TextButton({ open = !open }) { Text(stringResource(R.string.diagnosis)) }
         if (open) {
             val sensor = ctx.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            Text(stringResource(R.string.status, Build.MODEL, SdkExtensions.getExtensionVersion(34),
+            Text(stringResource(R.string.status, Build.MODEL, SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE),
                 stringResource(if (sensor == null) R.string.no else R.string.yes), prefs[sourceNames] ?: "–",
                 rows.firstOrNull()?.day ?: "–", rows.lastOrNull()?.day ?: "–", rows.distinctBy { it.day }.size,
                 rows.size, ctx.getDatabasePath("steps.db").length()/1024, prefs[failure] ?: "–"))
