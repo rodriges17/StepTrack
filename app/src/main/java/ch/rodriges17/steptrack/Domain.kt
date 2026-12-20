@@ -17,3 +17,4 @@ fun goalAt(date: String, goals: Map<String, Int>): Int =
     (goals.keys.filter { it <= date }.maxOrNull() ?: goals.keys.minOrNull())?.let { goals[it] } ?: 10000
 fun validGoal(input: String) = input.toIntOrNull()?.takeIf { it > 0 }
 fun number(value: Long?) = value?.toString()?.reversed()?.chunked(3)?.joinToString("’")?.reversed() ?: "–"
+fun percent(steps: Long, goal: Int) = steps * 100 / goal

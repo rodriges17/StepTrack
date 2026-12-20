@@ -32,4 +32,26 @@
     <string name="help">Prüfe unter Health Connect die Datenquellen und die Schrittzählung auf diesem Gerät.</string>
     <string name="privacy_title">Datenschutz</string>
     <string name="licences">Lizenzen · AndroidX und Kotlin · Apache 2.0</string>
+    <string name="above">%1$s Schritte über deinem Ziel</string>
+    <string name="below">Noch %1$s Schritte</string>
+    <string name="reached">Ziel erreicht</string>
+    <string name="average">Ø letzte 7 Tage</string>
+    <string name="series">Zielserie</string>
+    <string name="best">Längste Serie</string>
+    <string name="calendar">Kalender</string>
+    <string name="previous">Zurück</string>
+    <string name="next">Weiter</string>
+    <string name="day">Tag</string>
+    <string name="week">Woche</string>
+    <string name="month">Monat</string>
+    <string name="year">Jahr</string>
+    <string name="all">Gesamt</string>
+    <string name="hour">Stunde</string>
+    <string name="quarter">Viertelstunde</string>
+    <string name="records">Rekorde</string>
+    <string name="patterns">Aktivitätsmuster</string>
+    <string name="weekday">Wochentag</string>
+    <string name="summary">Tagesmittel %1$s · Tage mit Daten %2$d\nMin. %3$s · Max. %4$s\nZielquote %5$s · %6$d von %7$d</string>
+    <string name="comparison">Vorperiode · %1$s</string>
+    <string name="interval">Intervall %1$s · Summe %2$s</string>
 </resources>

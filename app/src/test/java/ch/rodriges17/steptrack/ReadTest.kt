@@ -32,4 +32,8 @@ class ReadTest {
         assertNull(validGoal("0"))
         assertNull(validGoal("1.5"))
     }
+    @Test fun overTarget() {
+        assertEquals(125L, percent(12500, 10000))
+        assertEquals("2’500", number(2500))
+    }
 }
