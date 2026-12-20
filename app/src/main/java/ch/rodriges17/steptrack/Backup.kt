@@ -41,3 +41,69 @@ suspend fun Context.writeBackup(uri: Uri, password: CharArray) {
     check(checkNotNull(contentResolver.openInputStream(uri)).use { it.readBytes() }.contentEquals(bytes))
     store.edit { it[backupDate] = System.currentTimeMillis(); it.remove(backupError) }
 }
+
+private fun JSONArray.items() = List(length()) { getJSONArray(it) }
+fun decode(bytes: ByteArray): Snapshot {
+    val obj = JSONObject(String(bytes,Charsets.UTF_8))
+    require(obj.getInt("version") == 1)
+    val rows = obj.getJSONArray("rows").items().map {
+        Reading(it.getLong(0),it.getLong(1),it.getString(2),it.getInt(3),it.getBoolean(4),it.getLong(5),it.getLong(6))
+            .also { r ->
+                require(r.steps >= 0 && r.endUtc > r.utc && r.endUtc-r.utc <= 900000 &&
+                    r.local().toLocalDate().toString() == r.day)
+            }
+    }
+    require(rows.distinctBy { it.utc }.size == rows.size)
+    val goals = obj.getJSONArray("goals").items().map {
+        Goal(LocalDate.parse(it.getString(0)).toString(),it.getInt(1),it.getLong(2)).also { g -> require(g.amount > 0) }
+    }
+    val exclusions = obj.getJSONArray("excluded").items().map {
+        Exclusion(it.getString(0),it.getString(1)).also { x -> require(validRange(x.first,x.last)) }
+    }
+    val settings = obj.getJSONObject("settings")
+    require(settings.optInt("theme",0) in 0..2)
+    return Snapshot(rows,goals,exclusions,settings)
+}
+
+suspend fun Context.restore(data: Snapshot, replace: Boolean, password: CharArray) = archiveLock.withLock {
+    val before = snapshot()
+    val copy = java.io.File(noBackupFilesDir,"before-import.stb")
+    val temp = java.io.File(noBackupFilesDir,"before-import.tmp")
+    temp.writeBytes(seal(before.encode(),password))
+    check(temp.renameTo(copy))
+    val db = StepDatabase.open(this)
+    val dao = db.archive()
+    val existing = if (replace) emptyMap() else before.rows.associateBy { it.utc }
+    val goals = if (replace) emptyMap() else before.goals.associateBy { it.day }
+    val blocks = (if (replace) data.exclusions else data.exclusions + before.exclusions)
+        .groupBy { it.first }.map { (_, group) -> group.maxBy { it.last } }
+    db.withTransaction {
+        if (replace) {
+            dao.erase("0001-01-01","9999-12-31")
+            dao.clearGoals()
+            dao.clearBlocks()
+        }
+        blocks.forEach { dao.block(it); dao.erase(it.first,it.last) }
+        dao.save(data.rows.filter { r ->
+            importNewer(existing[r.utc]?.changed,r.changed) && blocks.none { r.day in it.first..it.last }
+        })
+        data.goals.filter { importNewer(goals[it.day]?.changed,it.changed) }.forEach { dao.goal(it) }
+        store.edit { prefs ->
+            if (replace) {
+                prefs.remove(themeKey); prefs.remove(motionKey); prefs.remove(daily)
+                prefs.remove(success)
+                prefs.asMap().keys.filter { it.name.startsWith("notify_") || it.name == "time" }.forEach { prefs.remove(it) }
+            }
+            val s = data.settings
+            for (k in s.keys()) {
+                if (!replace && prefs.asMap().keys.any { it.name == k }) continue
+                when {
+                    k == "theme" -> prefs[themeKey] = s.getInt(k)
+                    k == "time" -> prefs[stringPreferencesKey(k)] = LocalTime.parse(s.getString(k)).toString()
+                    k == "motion" || k == "daily" || k.startsWith("notify_") -> prefs[booleanPreferencesKey(k)] = s.getBoolean(k)
+                }
+            }
+        }
+    }
+    schedule(store.data.first()[daily] == true)
+}

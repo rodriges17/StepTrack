@@ -104,3 +104,4 @@ fun exportKey(t: OffsetDateTime, level: Int): String = when(level) {
 }
 fun exportGroups(data: List<Pair<OffsetDateTime,Long>>, level: Int) =
     data.groupBy { exportKey(it.first,level) }.mapValues { it.value.sumOf { point -> point.second } }
+fun importNewer(local: Long?, imported: Long) = local == null || imported > local

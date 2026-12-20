@@ -94,4 +94,9 @@ class ReadTest {
         backup[backup.lastIndex] = 1.toByte().let { (backup.last().toInt() xor it.toInt()).toByte() }
         assertTrue(runCatching { unseal(backup,"demo".toCharArray()) }.isFailure)
     }
+    @Test fun localWinsTies() {
+        assertFalse(importNewer(7L,7L))
+        assertTrue(importNewer(null,1L))
+        assertTrue(importNewer(7L,8L))
+    }
 }

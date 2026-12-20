@@ -160,6 +160,7 @@ class MainActivity : ComponentActivity() {
                         }
                         Permissions(prefs, connected, update)
                         GoalEditor(goals)
+                        BackupPanel(prefs,true)
                     } else when (page) {
                         2 -> {
                             GoalEditor(goals)
@@ -179,6 +180,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Management(rows) { tab = 0; selected = today }
+                            BackupPanel(prefs)
                             Diagnostics(rows, prefs)
                             Panel { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) }
                         }
