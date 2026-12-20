@@ -54,4 +54,27 @@
     <string name="summary">Tagesmittel %1$s · Tage mit Daten %2$d\nMin. %3$s · Max. %4$s\nZielquote %5$s · %6$d von %7$d</string>
     <string name="comparison">Vorperiode · %1$s</string>
     <string name="interval">Intervall %1$s · Summe %2$s</string>
+    <string name="access">Schritte %1$s · Verlauf %2$s · Hintergrund %3$s</string>
+    <string name="next_sync">Nächster Lauf · %1$s</string>
+    <string name="last_backup">Sicherung · %1$s</string>
+    <string name="data">Datenverwaltung</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="range">Zeitraum löschen</string>
+    <string name="wipe_steps">Alle Schritte löschen</string>
+    <string name="wipe_prefs">Einstellungen zurücksetzen</string>
+    <string name="wipe">Gesamte App zurücksetzen</string>
+    <string name="confirm">Diese Änderung betrifft nur StepTrack. Health Connect bleibt unverändert. Fortfahren?</string>
+    <string name="csv">CSV exportieren</string>
+    <string name="warning">CSV enthält unverschlüsselte Bewegungsdaten.</string>
+    <string name="done">Abgeschlossen</string>
+    <string name="error">Vorgang fehlgeschlagen. Bitte Eingaben und Zugriff prüfen.</string>
+    <string name="backup">Sicherung erstellen</string>
+    <string name="restore">Sicherung öffnen</string>
+    <string name="password">Passwort</string>
+    <string name="risk">Bewahre das Passwort separat auf. Ohne Passwort ist eine Wiederherstellung auch bei einem Gerätewechsel unmöglich.</string>
+    <string name="merge">Zusammenführen</string>
+    <string name="replace">Ersetzen</string>
+    <string name="preview">%1$s – %2$s · %3$d Intervalle · %4$d Zielwerte</string>
+    <string name="auto">Wöchentlich sichern</string>
+    <string name="folder">Geräteordner wählen</string>
 </resources>

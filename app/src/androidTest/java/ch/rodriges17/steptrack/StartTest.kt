@@ -11,7 +11,7 @@ class StartTest {
     }
     @Test fun preferencesSurviveRotationAndBackGoesHome() {
         ui.onNodeWithText("Einstellungen").performClick()
-        ui.onNodeWithText("Dunkel").performClick()
+        ui.onNodeWithText("Dunkel").performScrollTo().performClick()
         ui.activityRule.scenario.recreate()
         ui.onNodeWithText("Dunkel").assertIsSelected()
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
@@ -21,5 +21,12 @@ class StartTest {
         ui.onNodeWithText("Statistiken").performClick()
         ui.onNodeWithText("Kalender").performScrollTo().performClick()
         ui.onNodeWithText("Kalender").assertIsSelected()
+    }
+    @Test fun diagnosticsIsCollapsed() {
+        ui.onNodeWithText("Einstellungen").performClick()
+        ui.onNodeWithText("Schrittsensor",substring=true).assertDoesNotExist()
+        ui.onNodeWithText("Diagnose").performScrollTo().performClick()
+        ui.onNodeWithText("Schrittsensor",substring=true).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Version 0.1.0").performScrollTo().assertIsDisplayed()
     }
 }

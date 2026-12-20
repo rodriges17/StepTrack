@@ -75,6 +75,13 @@ import java.time.*
     Panel {
         TextButton({ open = !open }) { Text(stringResource(R.string.diagnosis)) }
         if (open) {
+            val jobs by remember { androidx.work.WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkFlow("daily-sync") }.collectAsState(emptyList())
+            fun stamp(ms: Long?) = ms?.takeIf { it < Long.MAX_VALUE }?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm",swiss)) } ?: "–"
+            val access = listOf(READ,HISTORY,BACKGROUND).map { stringResource(if (ctx.allowed(it)) R.string.yes else R.string.no) }
+            Text(stringResource(R.string.access,access[0],access[1],access[2]))
+            Text(stringResource(R.string.last,stamp(prefs[success])))
+            Text(stringResource(R.string.next_sync,stamp(jobs.firstOrNull { !it.state.isFinished }?.nextScheduleTimeMillis)))
+            Text(stringResource(R.string.last_backup,stamp(prefs[longPreferencesKey("backup")])) + " · " + (prefs[stringPreferencesKey("backupError")] ?: "–"))
             val sensor = ctx.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
             Text(stringResource(R.string.status, Build.MODEL, SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE),
                 stringResource(if (sensor == null) R.string.no else R.string.yes), prefs[sourceNames] ?: "–",
