@@ -178,6 +178,7 @@ class MainActivity : ComponentActivity() {
                                     Switch(motion, { enabled -> scope.launch { store.edit { it[motionKey] = enabled } } })
                                 }
                             }
+                            Management(rows) { tab = 0; selected = today }
                             Diagnostics(rows, prefs)
                             Panel { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) }
                         }

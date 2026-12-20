@@ -76,4 +76,9 @@ class ReadTest {
     @Test fun activityIncludesZero() {
         assertEquals(listOf(200L,null,0L), pattern(listOf(0 to 400L,0 to 0L,2 to 0L),3))
     }
+    @Test fun exclusionIsInclusive() {
+        assertFalse(validRange("2026-02-30","2026-03-01"))
+        assertFalse(validRange("2026-03-01","2026-02-01"))
+        assertTrue(validRange("2026-03-01","2026-03-01"))
+    }
 }

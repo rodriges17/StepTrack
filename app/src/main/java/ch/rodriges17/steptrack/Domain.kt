@@ -91,3 +91,6 @@ fun pattern(points: List<Pair<Int,Long>>, size: Int): List<Long?> {
     val groups = points.groupBy({ it.first }, { it.second })
     return List(size) { groups[it]?.let(::mean) }
 }
+fun validRange(start: String, end: String) = runCatching {
+    LocalDate.parse(start) <= LocalDate.parse(end)
+}.getOrDefault(false)
