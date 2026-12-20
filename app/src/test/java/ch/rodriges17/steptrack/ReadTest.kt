@@ -73,4 +73,7 @@ class ReadTest {
         val d = java.time.LocalDate.parse("2026-12-20")
         assertEquals(7000L, record(mapOf(d to 12000L, d.minusMonths(1) to 7000L),d,2)?.second)
     }
+    @Test fun activityIncludesZero() {
+        assertEquals(listOf(200L,null,0L), pattern(listOf(0 to 400L,0 to 0L,2 to 0L),3))
+    }
 }

@@ -87,3 +87,7 @@ fun record(data: Map<LocalDate,Long>, today: LocalDate, unit: Int): Pair<LocalDa
     return data.filterKeys { it < cutoff }.entries.groupBy { period(it.key, unit).first() }
         .mapValues { it.value.sumOf { entry -> entry.value } }.maxByOrNull { it.value }?.toPair()
 }
+fun pattern(points: List<Pair<Int,Long>>, size: Int): List<Long?> {
+    val groups = points.groupBy({ it.first }, { it.second })
+    return List(size) { groups[it]?.let(::mean) }
+}

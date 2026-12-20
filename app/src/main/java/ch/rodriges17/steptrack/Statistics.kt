@@ -91,6 +91,23 @@ fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format
             number(values.values.minOrNull()), number(values.values.maxOrNull()), quota, report.reached, report.completed))
         if (unit != 4) Text(stringResource(R.string.comparison,compare(rows,day,today,unit)))
     }
+    var hourly by rememberSaveable { mutableStateOf(false) }
+    Panel {
+        Text(stringResource(R.string.patterns),style = MaterialTheme.typography.titleLarge)
+        Text(span(days))
+        Row {
+            FilterChip(!hourly,{ hourly = false },{ Text(stringResource(R.string.weekday)) })
+            FilterChip(hourly,{ hourly = true },{ Text(stringResource(R.string.hour)) })
+        }
+        val completed = values.filterKeys { it < today }
+        if (hourly) {
+            val hours = rows.filter { LocalDate.parse(it.day) in completed }
+                .groupBy { it.local().truncatedTo(java.time.temporal.ChronoUnit.HOURS) }
+                .map { it.key.hour to it.value.sumOf { r -> r.steps } }
+            Chart(List(24) { "%02d:00".format(swiss,it) },pattern(hours,24))
+        } else Chart(DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT,swiss) },
+            pattern(completed.map { it.key.dayOfWeek.value-1 to it.value },7))
+    }
 }
 
 fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): String {
