@@ -62,3 +62,17 @@ fun grouped(data: Map<LocalDate,Long>, unit: Int, date: LocalDate): Map<LocalDat
         else (1..12).map { LocalDate.of(date.year,it,1) }
     return keys.associateWith { d -> sums[d]?.sumOf { it.value } }
 }
+
+data class Summary(val sum: Long?, val average: Long?, val reached: Int, val completed: Int)
+fun summary(data: Map<LocalDate,Long>, today: LocalDate, goals: Map<String,Int>): Summary {
+    val past = data.filterKeys { it < today }
+    return Summary(total(true, data.values.toList()), mean(past.values),
+        past.count { it.value >= goalAt(it.key.toString(),goals) }, past.size)
+}
+fun shift(d: LocalDate, unit: Int, delta: Long) = when (unit) {
+    0 -> d.plusDays(delta)
+    1 -> d.plusWeeks(delta)
+    2,5 -> d.plusMonths(delta)
+    3 -> d.plusYears(delta)
+    else -> d
+}

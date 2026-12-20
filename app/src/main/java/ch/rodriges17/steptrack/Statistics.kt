@@ -1,0 +1,114 @@
+package ch.rodriges17.steptrack
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import java.time.*
+import java.time.format.*
+
+val units = listOf(R.string.day,R.string.week,R.string.month,R.string.year,R.string.all)
+val clockFormat = DateTimeFormatter.ofPattern("HH:mm",swiss)
+fun span(days: List<LocalDate>) = if (days.size <= 1) days.firstOrNull()?.format(dateFormat) ?: "–"
+    else days.first().format(dateFormat) + " – " + days.last().format(dateFormat)
+
+@Composable fun RangeBar(unit: Int, day: LocalDate, today: LocalDate,
+    select: (LocalDate) -> Unit, open: (Int,LocalDate) -> Unit) {
+    var picker by remember { mutableStateOf(false) }
+    fun move(delta: Long) { select(minOf(today, shift(day, unit, delta))) }
+    Column {
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            (units + R.string.calendar).forEachIndexed { index, id ->
+                FilterChip(unit == index, { if (unit != index) open(index,day) }, { Text(stringResource(id)) })
+            }
+        }
+        if (unit in 0..3 || unit == 5) Row(Modifier.fillMaxWidth().swipe(day) { move(it) },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton({ move(-1) }) { Text("‹") }
+            TextButton({ picker = true },Modifier.weight(1f)) {
+                Text(when(unit) {
+                    2,5 -> day.format(DateTimeFormatter.ofPattern("MMMM yyyy",swiss))
+                    3 -> day.year.toString()
+                    else -> span(period(day,unit))
+                })
+            }
+            TextButton({ move(1) }, enabled = period(day,unit).last() < today) { Text("›") }
+        }
+    }
+    if (picker) DateDialog(day, { picker = false }) { if (it <= today) select(it) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable fun DateDialog(day: LocalDate, close: () -> Unit, accept: (LocalDate) -> Unit) {
+    val state = rememberDatePickerState(day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    DatePickerDialog(onDismissRequest = close, confirmButton = {
+        TextButton({
+            state.selectedDateMillis?.let { accept(Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate()) }
+            close()
+        }) { Text(stringResource(android.R.string.ok)) }
+    }, dismissButton = { TextButton(close) { Text(stringResource(android.R.string.cancel)) } }) {
+        DatePicker(state)
+    }
+}
+
+@Composable fun Statistics(unit: Int, day: LocalDate, today: LocalDate, data: Map<LocalDate, Long>,
+    goals: Map<String,Int>, rows: List<Reading>, open: (Int,LocalDate) -> Unit) {
+    val days = if (unit == 4) data.keys.sorted() else period(day,unit)
+    val values = if (unit == 4) data else data.filterKeys { it in days.first()..days.last() }
+    val report = summary(values,today,goals)
+    Panel {
+        Text(stringResource(R.string.steps,number(report.sum)), style = MaterialTheme.typography.headlineMedium)
+        if (unit == 0) {
+            val readings = rows.filter { it.day == day.toString() }
+            val zone = ZoneId.systemDefault()
+            val start = day.atStartOfDay(zone).toInstant()
+            val ticks = List(slots(day,zone)) { start.plusSeconds(it*900L) }
+            val indexed = readings.associateBy { it.utc }
+            val labels = ticks.map { it.atZone(zone).format(clockFormat) }
+            Chart(labels, ticks.map { indexed[it.toEpochMilli()]?.steps },goalAt(day.toString(),goals).toLong(),true,
+                ticks.indexOfLast { it.toEpochMilli() in indexed })
+        } else {
+            val series = grouped(data,unit,if (unit == 4) today else day)
+            val keys = series.keys.toList()
+            val targets = keys.filter { it <= today }.map { goalAt(it.toString(),goals) }.distinct()
+            Chart(keys.map { when {
+                it > today -> ""
+                unit == 4 -> it.year.toString()
+                unit == 3 -> it.format(DateTimeFormatter.ofPattern("MMM yyyy",swiss))
+                else -> it.format(dateFormat)
+            } },series.values.toList(),if (unit < 3) targets.singleOrNull()?.toLong() else null) { i ->
+                if (keys[i] <= today) open(if (unit <= 2) 0 else unit-1, keys[i])
+            }
+        }
+    }
+    Panel {
+        val quota = if (report.completed == 0) "–" else "${100*report.reached/report.completed} %"
+        Text(stringResource(R.string.summary, number(report.average), values.size,
+            number(values.values.minOrNull()), number(values.values.maxOrNull()), quota, report.reached, report.completed))
+        if (unit != 4) Text(stringResource(R.string.comparison,compare(rows,day,today,unit)))
+    }
+}
+
+fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): String {
+    val days = period(day,unit)
+    val previous = period(shift(day,unit,-1),unit)
+    val running = today in days
+    val length = minOf(days.indexOf(today)+1,previous.size)
+    val time = LocalTime.now()
+    fun sum(range: List<LocalDate>): Long? {
+        val end = if (running) range[length-1] else range.last()
+        return total(true,rows.filter {
+            val d = LocalDate.parse(it.day)
+            d in range.first()..end && (!running || d < end || it.local().toLocalTime() < time)
+        }.map { it.steps })
+    }
+    val before = sum(previous) ?: return "–"
+    val delta = (sum(days) ?: return "–") - before
+    val pct = if (before == 0L) "" else " · %.1f %%".format(swiss,delta*100.0/before)
+    return (if (delta > 0) "+" else "") + delta + pct +
+        (if (running) " · " + span(previous.take(length)) + " " + time.format(clockFormat) else "")
+}

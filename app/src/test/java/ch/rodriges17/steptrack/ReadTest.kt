@@ -56,4 +56,12 @@ class ReadTest {
         val data = mapOf(java.time.LocalDate.parse("2024-01-01") to 0L, java.time.LocalDate.parse("2026-12-01") to 8000L)
         assertEquals(listOf(0L,null,8000L), grouped(data, 4, data.keys.last()).values.toList())
     }
+    @Test fun averageExcludesToday() {
+        val today = java.time.LocalDate.parse("2026-12-20")
+        val data = listOf(2000L,12000L,8000L,10000L).mapIndexed { i,n -> today.minusDays(i.toLong()) to n }.toMap()
+        val summary = summary(data, today, emptyMap())
+        assertEquals(32000L, summary.sum)
+        assertEquals(10000L, summary.average)
+        assertEquals(2, summary.reached)
+    }
 }
