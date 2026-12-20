@@ -20,4 +20,9 @@ class ReadTest {
         assertEquals(8500L, corrected(8500, null))
         assertEquals(0L, corrected(8500, 0))
     }
+    @Test fun backgroundRequiresBothGrants() {
+        assertFalse(canSchedule(true, true, false))
+        assertFalse(canSchedule(false, true, true))
+        assertTrue(canSchedule(true, true, true))
+    }
 }

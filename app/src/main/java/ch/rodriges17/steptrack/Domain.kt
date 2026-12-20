@@ -11,3 +11,4 @@ fun slots(day: LocalDate, zone: ZoneId) =
 fun resumeDay(last: String, today: String) =
     LocalDate.parse(minOf(last, today)).minusDays(7).toString()
 fun corrected(previous: Long?, incoming: Long?) = incoming ?: previous
+fun canSchedule(enabled: Boolean, steps: Boolean, background: Boolean) = enabled && steps && background
