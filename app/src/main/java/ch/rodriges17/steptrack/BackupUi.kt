@@ -61,6 +61,7 @@ import java.time.*
             TextButton({ pending = null; password = "" },enabled = !busy) { Text(stringResource(android.R.string.cancel)) }
             if (replace) Confirm(R.string.replace,{ replace = false }) { apply(true) }
         }
+        if (!setup && pending == null) Automatic(prefs,password) { password = "" }
         if (busy) LinearProgressIndicator()
         if (status != 0) Text(stringResource(status))
     }

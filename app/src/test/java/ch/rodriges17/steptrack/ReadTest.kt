@@ -99,4 +99,9 @@ class ReadTest {
         assertTrue(importNewer(null,1L))
         assertTrue(importNewer(7L,8L))
     }
+    @Test fun rotateOnlyAfterSuccess() {
+        val ids = (1..6).map { it.toString() }
+        assertEquals(listOf("1"), expired(ids,true))
+        assertTrue(expired(ids,false).isEmpty())
+    }
 }
