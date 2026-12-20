@@ -141,3 +141,32 @@ fun compare(rows: List<Reading>, day: LocalDate, today: LocalDate, unit: Int): S
         }
     }
 }
+
+@Composable fun Records(data: Map<LocalDate, Long>, goals: Map<String,Int>, rows: List<Reading>,
+    today: LocalDate, expanded: Boolean, open: (Int,LocalDate) -> Unit) {
+    var visible by rememberSaveable { mutableStateOf(expanded) }
+    Panel {
+        TextButton({ visible = !visible }) { Text(stringResource(R.string.records)) }
+        if (visible) {
+            val (current, best) = runs(data,goals,today)
+            listOf(R.string.series to current, R.string.best to best).forEach { (id,run) ->
+                TextButton({ run?.let { open(1,it.end) } }, enabled = run != null) {
+                    Text(stringResource(id) + " · " + (run?.let { "${it.length} · " + span(listOf(it.start,it.end)) } ?: "–"))
+                }
+            }
+            val now = Instant.now()
+            val hour = rows.groupBy { it.local().truncatedTo(java.time.temporal.ChronoUnit.HOURS) }
+                .filterKeys { it.plusHours(1).toInstant() <= now }.mapValues { it.value.sumOf { r -> r.steps } }.maxByOrNull { it.value }
+            hour?.let { h ->
+                TextButton({ open(0,h.key.toLocalDate()) }) {
+                    Text(stringResource(R.string.hour) + " · " + h.key.format(DateTimeFormatter.ofPattern("dd.MM.yy HH:mm xxx", swiss)) + " · " + number(h.value))
+                }
+            }
+            (0..3).forEach { u ->
+                record(data,today,u)?.let { (d,n) ->
+                    TextButton({ open(u,d) }) { Text(stringResource(units[u]) + " · " + span(period(d,u)) + " · " + number(n)) }
+                }
+            }
+        }
+    }
+}

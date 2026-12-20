@@ -149,7 +149,10 @@ class MainActivity : ComponentActivity() {
                     if (prefs[failure] != null) Text(stringResource(R.string.failure))
                     if (detail >= 0 || page == 1) {
                         if (detail == 5) CalendarGrid(selected,today,data,goals,::open)
-                        else Statistics(if (detail < 0) 1 else detail,selected,today,data,goals,rows,::open)
+                        else {
+                            if (detail != 6) Statistics(if (detail < 0) 1 else detail,selected,today,data,goals,rows,::open)
+                            Records(data,goals,rows,today,detail == 6,::open)
+                        }
                     } else if (page == 0 && history != null && goals.isEmpty()) {
                         Panel {
                             Text(stringResource(R.string.welcome), style = MaterialTheme.typography.headlineSmall)

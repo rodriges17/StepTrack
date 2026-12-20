@@ -69,4 +69,8 @@ class ReadTest {
         assertEquals("0", calendarMark(0L,10000))
         assertEquals("✓", calendarMark(10000L,10000))
     }
+    @Test fun recordsExcludeCurrentMonth() {
+        val d = java.time.LocalDate.parse("2026-12-20")
+        assertEquals(7000L, record(mapOf(d to 12000L, d.minusMonths(1) to 7000L),d,2)?.second)
+    }
 }

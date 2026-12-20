@@ -82,3 +82,8 @@ fun calendarMark(n: Long?, target: Int) = when {
     n >= target -> "✓"
     else -> "·"
 }
+fun record(data: Map<LocalDate,Long>, today: LocalDate, unit: Int): Pair<LocalDate,Long>? {
+    val cutoff = period(today,unit).first()
+    return data.filterKeys { it < cutoff }.entries.groupBy { period(it.key, unit).first() }
+        .mapValues { it.value.sumOf { entry -> entry.value } }.maxByOrNull { it.value }?.toPair()
+}
