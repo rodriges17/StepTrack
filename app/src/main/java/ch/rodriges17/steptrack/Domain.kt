@@ -7,3 +7,7 @@ fun total(allowed: Boolean, readings: List<Long?>): Long? =
 
 fun slots(day: LocalDate, zone: ZoneId) =
     (Duration.between(day.atStartOfDay(zone), day.plusDays(1).atStartOfDay(zone)).toMinutes()/15).toInt()
+
+fun resumeDay(last: String, today: String) =
+    LocalDate.parse(minOf(last, today)).minusDays(7).toString()
+fun corrected(previous: Long?, incoming: Long?) = incoming ?: previous

@@ -14,4 +14,10 @@ class ReadTest {
         assertEquals(92, slots(java.time.LocalDate.parse("2026-03-29"), zone))
         assertEquals(100, slots(java.time.LocalDate.parse("2026-10-25"), zone))
     }
+    @Test fun gapAndCorrections() {
+        assertEquals("2026-11-13", resumeDay("2026-11-20", "2026-12-20"))
+        assertEquals(8500L, corrected(8000, 8500))
+        assertEquals(8500L, corrected(8500, null))
+        assertEquals(0L, corrected(8500, 0))
+    }
 }
