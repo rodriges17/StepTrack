@@ -23,3 +23,7 @@ Das Pixel 8a mit USB-Debugging verbinden. Mit `./gradlew installDebug connectedD
 Alternativ `app/build/outputs/apk/debug/app-debug.apk` aufs Gerät kopieren und öffnen.
 Im Flugmodus StepTrack neben dem bisherigen PoC starten. Name, Icon und «Heute» kontrollieren.
 Test- und Release-Schlüssel unterscheiden sich. Vor einem Wechsel Testdaten sichern.
+
+## GitHub Actions
+
+«Android» prüft develop und Pull Requests. Im manuellen Lauf liefert «test» das APK-Artefakt nach grünen Prüfungen. ZIP entpacken und wie oben installieren. «negative» erzwingt einen Fehler ohne Artefakt. Vor «release» das Environment release auf main einschränken, unabhängige Freigabe verlangen und dort SIGNING_STORE_BASE64, SIGNING_ALIAS, SIGNING_STORE_PASSWORD und SIGNING_KEY_PASSWORD hinterlegen. Den dauerhaften Schlüssel separat sichern. Nur nach ausdrücklicher Freigabe auf main ausführen. Die signierte APK bleibt ein Workflow-Artefakt.

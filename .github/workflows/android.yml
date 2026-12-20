@@ -1,0 +1,84 @@
+name: Android
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        options: [test, release, negative]
+        default: test
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew assembleDebug testDebugUnitTest lint
+      - if: inputs.package == 'negative'
+        run: exit 1
+  device:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        profile: [pixel_6, pixel_c]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          script: ./gradlew connectedDebugAndroidTest
+  test:
+    needs: [checks, device]
+    if: github.event_name == 'workflow_dispatch' && inputs.package == 'test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StepTrack-0.1.0-test-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  release:
+    needs: [checks, device]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.package == 'release'
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - run: ./gradlew assembleRelease
+      - name: Signieren und prüfen
+        env:
+          STORE: ${{ secrets.SIGNING_STORE_BASE64 }}
+          ALIAS: ${{ secrets.SIGNING_ALIAS }}
+          STORE_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -eu
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/sign.jks"' EXIT
+          printf %s "$STORE" | base64 -d > "$RUNNER_TEMP/sign.jks"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$RUNNER_TEMP/sign.jks" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out StepTrack.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify StepTrack.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StepTrack-0.1.0-${{ github.sha }}
+          path: StepTrack.apk
+          if-no-files-found: error
