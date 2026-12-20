@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
             connected = allowed(READ)
             if (connected) scope.launch { refresh() }
         }
-        LaunchedEffect(Unit) {
+        LaunchedEffect(prefs[daily]) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 schedule(prefs[daily] == true)
                 while (true) {

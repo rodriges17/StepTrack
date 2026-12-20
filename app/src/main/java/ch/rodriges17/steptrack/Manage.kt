@@ -22,6 +22,10 @@ suspend fun Context.erase(mode: Int, from: String, to: String) = archiveLock.wit
     val db = StepDatabase.open(this)
     val dao = db.archive()
     if (mode >= 2) {
+        if (mode == 3) {
+            java.io.File(noBackupFilesDir,"before-import.stb").delete()
+            java.io.File(noBackupFilesDir,"before-import.tmp").delete()
+        }
         WorkManager.getInstance(this).cancelAllWork()
         store.edit { it.clear() }
     }

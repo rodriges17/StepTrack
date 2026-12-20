@@ -27,3 +27,17 @@ Test- und Release-Schlüssel unterscheiden sich. Vor einem Wechsel Testdaten sic
 ## GitHub Actions
 
 «Android» prüft develop und Pull Requests. Im manuellen Lauf liefert «test» das APK-Artefakt nach grünen Prüfungen. ZIP entpacken und wie oben installieren. «negative» erzwingt einen Fehler ohne Artefakt. Vor «release» das Environment release auf main einschränken, unabhängige Freigabe verlangen und dort SIGNING_STORE_BASE64, SIGNING_ALIAS, SIGNING_STORE_PASSWORD und SIGNING_KEY_PASSWORD hinterlegen. Den dauerhaften Schlüssel separat sichern. Nur nach ausdrücklicher Freigabe auf main ausführen. Die signierte APK bleibt ein Workflow-Artefakt.
+
+## Verwendung im Teststand 0.1.0
+
+1. Öffne «Heute». Erlaube den Lesezugriff auf Schritte und speichere ein positives Tagesziel. Du kannst die Einrichtung auch ohne Leserecht abschliessen oder eine vorhandene Sicherung öffnen.
+2. Tippe auf das Datum für den Kalender. Wische über die Wochenleiste und tippe auf einen Tag. Der Ring öffnet die Tageslinie. Ziehe über das Diagramm, um das Intervall zu lesen.
+3. Unter «Statistiken» wechselst du zwischen Tag, Woche, Monat, Jahr und Gesamt. Die Beschriftung unter einem ausgewählten Balken öffnet das Detail. «Zurück» führt zur vorherigen Ansicht.
+4. Unter «Einstellungen» änderst du Darstellung, Ziele, optionale Freigaben und Mitteilungen. Die Diagnose nennt den letzten Abgleich. Ein Strich steht für fehlende Daten.
+5. Wähle für CSV einen Zeitraum und eine Auflösung. CSV ist unverschlüsselt. Verwende für eine Wiederherstellung die passwortgeschützte STB-Datei. Prüfe die Vorschau, bevor du zusammenführst oder ersetzt.
+
+## Geräteabnahme
+
+Für ein Update beide APKs mit demselben Testschlüssel bauen. Zuerst den älteren Stand installieren, synthetische Schrittdaten importieren, das Ziel und die Darstellung ändern. Danach mit `adb install -r` die neue APK über die bestehende Installation installieren. Werte, Zielhistorie und Darstellung vergleichen. Anschliessend mit einem separaten Testprofil die Neuinstallation prüfen. Das Löschen der App entfernt lokale Daten.
+
+Für den Abgleich in Health Connect denselben Zeitraum und die Quellenpriorität prüfen. Zugriff entziehen, die App erneut öffnen, das lokale Archiv kontrollieren und die Freigabe wieder erteilen. Für die Wochensicherung einen Testordner verwenden und nach der sechsten erfolgreichen Sicherung die fünf jüngsten Dateien sowie eine unveränderte manuelle Datei prüfen.

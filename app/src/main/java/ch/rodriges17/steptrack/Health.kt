@@ -41,3 +41,18 @@ suspend fun Context.buckets(start: Instant, end: Instant): List<Bucket> {
             })
     }
 }
+
+// Read only the earliest timestamp. Step counts always come from the aggregate API.
+suspend fun Context.earliestStep(end: Instant): Instant? {
+    check(allowed(READ) && allowed(HISTORY))
+    val client = checkNotNull(getSystemService(HealthConnectManager::class.java))
+    val request = ReadRecordsRequestUsingFilters.Builder(StepsRecord::class.java)
+        .setTimeRangeFilter(TimeInstantRangeFilter.Builder().setStartTime(Instant.EPOCH).setEndTime(end).build())
+        .setPageSize(1).setAscending(true).build()
+    return suspendCancellableCoroutine { c ->
+        client.readRecords(request,mainExecutor,object : OutcomeReceiver<ReadRecordsResponse<StepsRecord>,HealthConnectException> {
+            override fun onResult(result: ReadRecordsResponse<StepsRecord>) = c.resume(result.records.firstOrNull()?.startTime)
+            override fun onError(error: HealthConnectException) = c.resumeWithException(error)
+        })
+    }
+}

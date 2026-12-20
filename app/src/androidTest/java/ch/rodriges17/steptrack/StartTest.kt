@@ -6,13 +6,18 @@ import org.junit.*
 
 class StartTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @Before fun waitForStartup() {
+        ui.waitUntil(30000) { ui.onAllNodesWithText("Heute").fetchSemanticsNodes().isNotEmpty() }
+    }
     @Test fun startsOfflineOnToday() {
         ui.onNodeWithText("Heute").assertIsDisplayed()
     }
     @Test fun preferencesSurviveRotationAndBackGoesHome() {
         ui.onNodeWithText("Einstellungen").performClick()
         ui.onNodeWithText("Dunkel").performScrollTo().performClick()
+        ui.waitUntil(10000) { ui.onAllNodes(hasText("Dunkel") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         ui.activityRule.scenario.recreate()
+        waitForStartup()
         ui.onNodeWithText("Dunkel").assertIsSelected()
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         ui.onNodeWithText("Heute").assertIsSelected()

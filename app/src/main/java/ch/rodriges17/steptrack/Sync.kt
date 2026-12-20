@@ -29,12 +29,15 @@ suspend fun Context.refresh(full: Boolean = false): Boolean {
         val last = prefs[success]?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
         var day = if (full || last == null) earliest else maxOf(earliest,
             LocalDate.parse(resumeDay(last.toString(), today.toString())))
+        if (allowed(HISTORY) && (full || last == null)) {
+            day = minOf(earliestStep(now)?.atZone(zone)?.toLocalDate() ?: today, today.minusDays(7))
+        }
         val db = StepDatabase.open(this)
         val dao = db.archive()
         val blocks = dao.exclusions()
         val sources = mutableSetOf<String>()
         while (day <= today) {
-            val next = minOf(day.plusDays(30), today.plusDays(1))
+            val next = minOf(day.plusDays(7), today.plusDays(1))
             if (last == null || full) progress.value = day.format(dateFormat)
             val from = day.atStartOfDay(zone).toInstant()
             val until = minOf(now, next.atStartOfDay(zone).toInstant())
