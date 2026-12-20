@@ -22,6 +22,8 @@ android {
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
+    implementation("androidx.datastore:datastore-preferences:1.1.4")
+    implementation("androidx.compose.material:material-icons-core")
     val bom = platform("androidx.compose:compose-bom:2025.04.01")
     implementation(bom)
     implementation("androidx.compose.material3:material3")

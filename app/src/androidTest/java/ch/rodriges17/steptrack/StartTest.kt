@@ -9,4 +9,12 @@ class StartTest {
     @Test fun startsOfflineOnToday() {
         ui.onNodeWithText("Heute").assertIsDisplayed()
     }
+    @Test fun preferencesSurviveRotationAndBackGoesHome() {
+        ui.onNodeWithText("Einstellungen").performClick()
+        ui.onNodeWithText("Dunkel").performClick()
+        ui.activityRule.scenario.recreate()
+        ui.onNodeWithText("Dunkel").assertIsSelected()
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithText("Heute").assertIsSelected()
+    }
 }
