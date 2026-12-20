@@ -1,4 +1,5 @@
 plugins {
+    id("org.jetbrains.kotlin.kapt") version "2.1.20"
     id("com.android.application") version "8.9.2"
     id("org.jetbrains.kotlin.android") version "2.1.20"
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.20"
@@ -22,6 +23,9 @@ android {
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
+    implementation("androidx.room:room-ktx:2.7.1")
+    kapt("androidx.room:room-compiler:2.7.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
     implementation("androidx.datastore:datastore-preferences:1.1.4")
     implementation("androidx.compose.material:material-icons-core")
     val bom = platform("androidx.compose:compose-bom:2025.04.01")

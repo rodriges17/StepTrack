@@ -9,4 +9,9 @@ class ReadTest {
         assertEquals(0L, total(true, listOf(0L, null)))
         assertEquals(8500L, total(true, listOf(8000L, 500L)))
     }
+    @Test fun zurichClockChanges() {
+        val zone = java.time.ZoneId.of("Europe/Zurich")
+        assertEquals(92, slots(java.time.LocalDate.parse("2026-03-29"), zone))
+        assertEquals(100, slots(java.time.LocalDate.parse("2026-10-25"), zone))
+    }
 }
