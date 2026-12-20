@@ -36,4 +36,12 @@ class ReadTest {
         assertEquals(125L, percent(12500, 10000))
         assertEquals("2’500", number(2500))
     }
+    @Test fun openTodayKeepsRun() {
+        val d = java.time.LocalDate.parse("2026-12-20")
+        val data = (1L..3).associate { d.minusDays(it) to 10000L }
+        assertEquals(3, runs(data, emptyMap(), d).first?.length)
+        assertEquals(4, runs(data + (d to 10000L), emptyMap(), d).first?.length)
+        assertEquals(10000L, mean(data.values))
+        assertEquals(5000L, mean(listOf(10000L,0L)))
+    }
 }

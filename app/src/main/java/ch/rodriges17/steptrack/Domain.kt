@@ -18,3 +18,18 @@ fun goalAt(date: String, goals: Map<String, Int>): Int =
 fun validGoal(input: String) = input.toIntOrNull()?.takeIf { it > 0 }
 fun number(value: Long?) = value?.toString()?.reversed()?.chunked(3)?.joinToString("’")?.reversed() ?: "–"
 fun percent(steps: Long, goal: Int) = steps * 100 / goal
+
+fun mean(values: Collection<Long>) = if (values.isEmpty()) null else Math.round(values.average())
+data class Run(val end: LocalDate, val length: Int) {
+    val start get() = end.minusDays(length - 1L)
+}
+fun runs(data: Map<LocalDate, Long>, goals: Map<String,Int>, today: LocalDate): Pair<Run?,Run?> {
+    var last: Run? = null
+    var best: Run? = null
+    for ((day, count) in data.toSortedMap()) {
+        if (day > today || count < goalAt(day.toString(), goals)) continue
+        last = Run(day, if (last?.end == day.minusDays(1)) last.length + 1 else 1)
+        if (last.length > (best?.length ?: 0)) best = last
+    }
+    return last?.takeIf { it.end >= today.minusDays(1) } to best
+}

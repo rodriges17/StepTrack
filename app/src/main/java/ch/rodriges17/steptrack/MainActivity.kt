@@ -99,18 +99,32 @@ class MainActivity : ComponentActivity() {
         val labels = listOf(R.string.today, R.string.statistics, R.string.settings)
         val icons = listOf(Icons.Default.Home, Icons.Default.DateRange, Icons.Default.Settings)
         val motion = prefs[motionKey] ?: true
-        BackHandler(tab != 0) { tab = 0 }
+        val data = remember(rows) { rows.groupBy { LocalDate.parse(it.day) }.mapValues { it.value.sumOf { r -> r.steps } } }
+        var selected by rememberSaveable(today) { mutableStateOf(today) }
+        var detail by rememberSaveable { mutableIntStateOf(-1) }
+        val stack = remember { mutableStateListOf<Pair<Int, LocalDate>>() }
+        fun open(index: Int, day: LocalDate = selected) {
+            stack.add(detail to selected)
+            selected = day
+            detail = index
+        }
+        BackHandler(tab != 0 || detail >= 0) {
+            val previous = stack.removeLastOrNull()
+            detail = previous?.first ?: -1
+            selected = previous?.second ?: today
+            if (previous == null) tab = 0
+        }
         Scaffold(topBar = {
             Row(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             )).fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                Text(today.format(dateFormat))
+                TextButton({ open(5) }) { Text(selected.format(dateFormat)) }
             }
         }, bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 labels.forEachIndexed { index, label ->
-                    NavigationBarItem(tab == index, { tab = index },
+                    NavigationBarItem(tab == index, { tab = index; stack.clear(); detail = -1; selected = today },
                         icon = { Icon(icons[index], null) }, label = { Text(stringResource(label)) },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = .16f),
@@ -130,7 +144,7 @@ class MainActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (loading.isNotBlank()) Text(loading)
                     if (prefs[failure] != null) Text(stringResource(R.string.failure))
-                    if (page == 0 && history != null && goals.isEmpty()) {
+                    if (detail >= 0 || page == 1) { Text(stringResource(R.string.statistics)) } else if (page == 0 && history != null && goals.isEmpty()) {
                         Panel {
                             Text(stringResource(R.string.welcome), style = MaterialTheme.typography.headlineSmall)
                             Text(stringResource(R.string.privacy))
@@ -160,8 +174,16 @@ class MainActivity : ComponentActivity() {
                         }
                         else -> {
                             if (!connected) Permissions(prefs, connected, update)
-                            Panel { Text(stringResource(R.string.steps, number(total(true,
-                                rows.filter { it.day == today.toString() }.map { it.steps })))) }
+                            Today(selected, today, data, goals, rows, { selected = it }) { open(it) }
+                            val stamp = prefs[success]?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
+                                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", swiss)) } ?: "–"
+                            Text(stringResource(R.string.last, stamp))
+                            Panel {
+                                val current = runs(data, goals, today).first
+                                TextButton({ open(6) }) { Text(stringResource(R.string.series) + " · " + (current?.length ?: 0)) }
+                                val average = mean((1L..7).mapNotNull { data[selected.minusDays(it)] })
+                                TextButton({ open(1,selected.minusDays(1)) }) { Text(stringResource(R.string.average) + " · " + number(average)) }
+                            }
                         }
                     }
                     }
