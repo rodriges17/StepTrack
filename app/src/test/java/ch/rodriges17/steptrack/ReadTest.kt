@@ -81,4 +81,9 @@ class ReadTest {
         assertFalse(validRange("2026-03-01","2026-02-01"))
         assertTrue(validRange("2026-03-01","2026-03-01"))
     }
+    @Test fun allCsvLevelsPreserveTotal() {
+        val d = java.time.OffsetDateTime.parse("2026-12-14T00:00:00+01:00")
+        val sample = (0..6).map { d.plusDays(it.toLong()) to if (it == 6) 7155L else 10000L }
+        repeat(6) { assertEquals(67155L, exportGroups(sample,it).values.sum()) }
+    }
 }

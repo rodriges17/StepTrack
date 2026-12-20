@@ -94,3 +94,13 @@ fun pattern(points: List<Pair<Int,Long>>, size: Int): List<Long?> {
 fun validRange(start: String, end: String) = runCatching {
     LocalDate.parse(start) <= LocalDate.parse(end)
 }.getOrDefault(false)
+fun exportKey(t: OffsetDateTime, level: Int): String = when(level) {
+    0 -> t.toString()
+    1 -> t.truncatedTo(java.time.temporal.ChronoUnit.HOURS).toString()
+    2 -> t.toLocalDate().toString()
+    3 -> t.toLocalDate().with(DayOfWeek.MONDAY).toString()
+    4 -> YearMonth.from(t).toString()
+    else -> t.year.toString()
+}
+fun exportGroups(data: List<Pair<OffsetDateTime,Long>>, level: Int) =
+    data.groupBy { exportKey(it.first,level) }.mapValues { it.value.sumOf { point -> point.second } }

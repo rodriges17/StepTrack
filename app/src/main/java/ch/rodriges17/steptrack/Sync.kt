@@ -53,7 +53,7 @@ suspend fun Context.refresh(full: Boolean = false): Boolean {
                     val local = prev?.day ?: b.startTime.atOffset(ZoneOffset.ofTotalSeconds(offset)).toLocalDate().toString()
                     if (blocks.any { local in it.first..it.last }) return@mapNotNull null
                     if (android.os.ext.SdkExtensions.getExtensionVersion(android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10)
-                    b.getDataOrigins(metric)?.forEach { sources.add(it.packageName) }
+                        b.getDataOrigins(metric)?.forEach { sources.add(it.packageName) }
                     Reading(start, minOf(b.endTime, until).toEpochMilli(), local, offset,
                         prev?.inferred ?: (supplied == null), count, now.toEpochMilli())
                 }

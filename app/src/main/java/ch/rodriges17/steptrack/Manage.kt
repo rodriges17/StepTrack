@@ -82,6 +82,40 @@ suspend fun Context.erase(mode: Int, from: String, to: String) = archiveLock.wit
         }
         val valid = from <= to && to <= LocalDate.now()
         if (!valid) Text(stringResource(R.string.error))
+        var level by remember { mutableIntStateOf(2) }
+        val csv = rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri ->
+            if (uri != null) scope.launch {
+                result = try {
+                    withContext(Dispatchers.IO) {
+                        val points = rows.filter { it.day in from.toString()..to.toString() }.map { it.local() to it.steps }
+                        val groups = exportGroups(points,level)
+                        val keys = linkedSetOf<String>()
+                        var day = from
+                        val zone = ZoneId.systemDefault()
+                        while (day <= to) {
+                            val midnight = day.atStartOfDay(zone)
+                            val count = if (level < 2) slots(day,zone) else 1
+                            repeat(count) { keys.add(exportKey(midnight.plusMinutes(it*15L).toOffsetDateTime(),level)) }
+                            day = day.plusDays(1)
+                        }
+                        keys.addAll(groups.keys)
+                        checkNotNull(context.contentResolver.openOutputStream(uri,"wt")).bufferedWriter().use { out ->
+                            out.appendLine("Von;Bis;Auflösung;Intervall;Schritte")
+                            val label = context.getString((listOf(R.string.quarter,R.string.hour)+units)[level])
+                            keys.sorted().forEach { out.appendLine("$from;$to;$label;$it;${groups[it] ?: ""}") }
+                        }
+                    }
+                    R.string.done
+                } catch (e: Exception) { R.string.error }
+            }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            (listOf(R.string.quarter,R.string.hour)+units.take(4)).forEachIndexed { i,id ->
+                FilterChip(i == level,{ level = i },{ Text(stringResource(id)) })
+            }
+        }
+        Text(stringResource(R.string.warning))
+        OutlinedButton({ csv.launch("StepTrack-$from-$to.csv") },enabled = valid) { Text(stringResource(R.string.csv)) }
         actions.forEachIndexed { i, id ->
             TextButton({ mode = i },enabled = valid) { Text(stringResource(id)) }
         }
