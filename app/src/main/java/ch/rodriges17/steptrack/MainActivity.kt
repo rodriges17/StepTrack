@@ -179,6 +179,7 @@ class MainActivity : ComponentActivity() {
                                     Switch(motion, { enabled -> scope.launch { store.edit { it[motionKey] = enabled } } })
                                 }
                             }
+                            Notices(prefs)
                             Management(rows) { tab = 0; selected = today }
                             BackupPanel(prefs)
                             Diagnostics(rows, prefs)

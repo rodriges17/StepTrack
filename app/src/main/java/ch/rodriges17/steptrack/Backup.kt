@@ -106,4 +106,5 @@ suspend fun Context.restore(data: Snapshot, replace: Boolean, password: CharArra
         }
     }
     schedule(store.data.first()[daily] == true)
+    planReminder()
 }

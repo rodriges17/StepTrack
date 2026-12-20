@@ -77,4 +77,10 @@
     <string name="preview">%1$s – %2$s · %3$d Intervalle · %4$d Zielwerte</string>
     <string name="auto">Wöchentlich sichern</string>
     <string name="folder">Geräteordner wählen</string>
+    <string name="notifications">Mitteilungen</string>
+    <string name="record">Neuer Tagesrekord</string>
+    <string name="reminder">Dein Tagesziel ist noch offen</string>
+    <string name="backup_failure">Sicherung fehlgeschlagen</string>
+    <string name="sync_failure">Wiederholte Abgleichprobleme</string>
+    <string name="time">Uhrzeit (HH:mm)</string>
 </resources>

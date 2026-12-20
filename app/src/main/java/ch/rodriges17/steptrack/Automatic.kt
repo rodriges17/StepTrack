@@ -104,6 +104,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
             ctx.store.edit { it[backupError] = e.javaClass.simpleName }
+            ctx.sendNotice(4)
             Result.retry()
         }
     }

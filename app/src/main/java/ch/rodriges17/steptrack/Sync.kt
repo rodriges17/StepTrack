@@ -64,13 +64,16 @@ suspend fun Context.refresh(full: Boolean = false): Boolean {
         store.edit {
             it[success] = now.toEpochMilli()
             it.remove(failure)
+            it[errors] = 0
             if (sources.isNotEmpty()) it[sourceNames] = sources.joinToString()
         }
+        checkGoals()
         return true
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        store.edit { it[failure] = e.javaClass.simpleName }
+        val p = store.edit { it[failure] = e.javaClass.simpleName; it[errors] = (it[errors] ?: 0) + 1 }
+        if ((p[errors] ?: 0) >= 2) sendNotice(5)
         return false
     } finally {
         progress.value = ""

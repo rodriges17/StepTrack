@@ -104,4 +104,11 @@ class ReadTest {
         assertEquals(listOf("1"), expired(ids,true))
         assertTrue(expired(ids,false).isEmpty())
     }
+    @Test fun notificationGate() {
+        assertFalse(announce(false,true,true,false))
+        assertFalse(announce(true,true,false,false))
+        assertFalse(announce(true,true,true,true))
+        assertFalse(announce(true,false,true,false))
+        assertTrue(announce(true,true,true,false))
+    }
 }
